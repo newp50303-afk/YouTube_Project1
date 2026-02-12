@@ -1,0 +1,58 @@
+system:
+  name: "YouTube Network Manager"
+  version: "1.0.0"
+  timezone: "UTC"
+  
+server:
+  host: "127.0.0.1"
+  port: 5000
+  debug: false
+
+database:
+  path: "data/database.db"
+
+scheduler:
+  enabled: true
+  daily_run_time: "09:00"
+  max_concurrent_channels: 3
+  retry_failed: true
+  retry_attempts: 3
+
+content:
+  video_duration_seconds: [60, 90]
+  resolution: "1920x1080"
+  fps: 30
+  
+llm:
+  provider: "ollama"
+  model: "llama3.2:3b"
+  base_url: "http://localhost:11434"
+  temperature: 0.8
+  
+tts:
+  voice: "en-US-GuyNeural"
+  rate: "+0%"
+  volume: "+0%"
+
+deduplication:
+  enabled: true
+  model: "all-MiniLM-L6-v2"
+  similarity_threshold: 0.85
+  lookback_videos: 50
+
+footage:
+  provider: "pexels"
+  clips_per_video: 5
+  
+thumbnail:
+  width: 1280
+  height: 720
+  font_size: 80
+  
+youtube:
+  category_id: "15"
+  privacy_status: "public"
+
+logging:
+  level: "INFO"
+  file_path: "logs/app.log"

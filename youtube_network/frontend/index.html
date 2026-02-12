@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Network Manager</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🎥 YouTube Network Manager</h1>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Channels:</span>
+                    <span id="stat-channels" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Videos:</span>
+                    <span id="stat-videos" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Success Rate:</span>
+                    <span id="stat-success-rate" class="stat-value">0%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="channels">Channels</button>
+            <button class="tab-button" data-tab="logs">Execution Logs</button>
+            <button class="tab-button" data-tab="settings">Settings</button>
+        </nav>
+
+        <!-- Channels Tab -->
+        <div id="tab-channels" class="tab-content active">
+            <div class="toolbar">
+                <button id="btn-add-channel" class="btn btn-primary">+ Add Channel</button>
+                <button id="btn-execute-all" class="btn btn-success">▶ Execute All Active</button>
+                <button id="btn-refresh" class="btn">🔄 Refresh</button>
+            </div>
+
+            <div id="channels-table-container">
+                <table id="channels-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Niche</th>
+                            <th>Status</th>
+                            <th>Videos</th>
+                            <th>Last Run</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="channels-tbody">
+                        <tr>
+                            <td colspan="7" class="loading">Loading channels...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div id="tab-logs" class="tab-content">
+            <div class="toolbar">
+                <select id="log-filter-status">
+                    <option value="">All Statuses</option>
+                    <option value="success">Success</option>
+                    <option value="failed">Failed</option>
+                    <option value="running">Running</option>
+                </select>
+                <button id="btn-refresh-logs" class="btn">🔄 Refresh</button>
+            </div>
+
+            <div id="logs-container">
+                <table id="logs-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Channel</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Started</th>
+                            <th>Duration</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-tbody">
+                        <tr>
+                            <td colspan="7" class="loading">Loading logs...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-content">
+            <div class="settings-panel">
+                <h2>System Configuration</h2>
+                
+                <div class="setting-group">
+                    <h3>Scheduler</h3>
+                    <div class="setting-item">
+                        <label>Enabled:</label>
+                        <span id="setting-scheduler-enabled">-</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Daily Run Time:</label>
+                        <span id="setting-daily-run-time">-</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Max Concurrent:</label>
+                        <span id="setting-max-concurrent">-</span>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <h3>Content</h3>
+                    <div class="setting-item">
+                        <label>Video Duration:</label>
+                        <span id="setting-video-duration">-</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Resolution:</label>
+                        <span id="setting-resolution">-</span>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <h3>API Keys</h3>
+                    <p class="info-text">
+                        Configure API keys in the <code>.env</code> file:
+                        <br>• PEXELS_API_KEY (for stock footage)
+                        <br>• YOUTUBE_CLIENT_ID (optional, for uploads)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="status-messages"></div>
+    </div>
+
+    <!-- Add/Edit Channel Modal -->
+    <div id="channel-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-title">Add Channel</h2>
+            <form id="channel-form">
+                <div class="form-group">
+                    <label>Channel Name:</label>
+                    <input type="text" id="input-name" required placeholder="e.g., Lions Wildlife">
+                </div>
+                <div class="form-group">
+                    <label>Niche:</label>
+                    <input type="text" id="input-niche" required placeholder="e.g., Lions, Deep Ocean, Birds of Prey">
+                </div>
+                <div class="form-group">
+                    <label>YouTube Channel ID (optional):</label>
+                    <input type="text" id="input-youtube-id" placeholder="e.g., UC...">
+                </div>
+                <div class="form-group">
+                    <label>Status:</label>
+                    <select id="input-status">
+                        <option value="active">Active</option>
+                        <option value="paused">Paused</option>
+                    </select>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn" id="btn-cancel-modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/channels.js"></script>
+    <script src="js/logs.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
